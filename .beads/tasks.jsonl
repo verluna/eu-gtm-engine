@@ -1,0 +1,1 @@
+{"id": "bd-001", "title": "Configure AI provider secret for gh-aw agentic workflows", "status": "open", "priority": 1, "depends_on": [], "notes": "Add COPILOT_GITHUB_TOKEN (or ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY matching workflow engine) in repo Actions secrets to activate automated PR review and issue triage."}
