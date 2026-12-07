@@ -1,6 +1,7 @@
-"""Secondary domain DNS & deliverability preflight auditor with injectable resolvers."""
+"""Secondary domain DNS & deliverability preflight auditor (SPF 10-lookup & DMARC policy checks)."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -17,6 +18,9 @@ DKIM_SELECTORS: tuple[str, ...] = (
     "zoho",
 )
 
+SPF_LOOKUP_MECHANISMS = re.compile(r"\b(?:include:|a(?::|/|\b)|mx(?::|/|\b)|ptr(?::|\b)|exists:|redirect=)", re.I)
+DMARC_POLICY_RE = re.compile(r"\bp=(none|quarantine|reject)\b", re.I)
+
 DnsResolver = Callable[[str, str], list[str]]
 
 
@@ -28,7 +32,9 @@ class DomainAuditResult:
     age_days: int | None
     has_mx: bool
     has_spf: bool
+    spf_lookup_count: int
     has_dmarc: bool
+    dmarc_policy: str | None
     dkim_selectors: tuple[str, ...]
     redirect_matches_target: bool
     issues: tuple[str, ...] = field(default_factory=tuple)
@@ -37,6 +43,16 @@ class DomainAuditResult:
 def normalize_domain(raw: str) -> str:
     cleaned = raw.strip().lower().replace("https://", "").replace("http://", "")
     return cleaned.split("/")[0]
+
+
+def count_spf_dns_lookups(spf_record: str) -> int:
+    # RFC 7208 limits SPF evaluation to max 10 DNS-querying mechanisms
+    return len(SPF_LOOKUP_MECHANISMS.findall(spf_record or ""))
+
+
+def parse_dmarc_policy(dmarc_record: str) -> str | None:
+    m = DMARC_POLICY_RE.search(dmarc_record or "")
+    return m.group(1).lower() if m else None
 
 
 def score_domain_health(
@@ -68,13 +84,25 @@ def score_domain_health(
     else:
         issues.append("MISSING_MX")
 
+    spf_lookups = 0
     if spf:
-        score += 25
+        spf_lookups = count_spf_dns_lookups(spf[0])
+        if spf_lookups > 10:
+            score += 10
+            issues.append(f"SPF_EXCEEDS_10_LOOKUPS_{spf_lookups}")
+        else:
+            score += 25
     else:
         issues.append("MISSING_SPF")
 
+    dmarc_policy: str | None = None
     if dmarc:
-        score += 25
+        dmarc_policy = parse_dmarc_policy(dmarc[0])
+        if dmarc_policy in ("quarantine", "reject"):
+            score += 25
+        else:
+            score += 15
+            issues.append("DMARC_MONITOR_ONLY_P_NONE")
     else:
         issues.append("MISSING_DMARC")
 
@@ -115,7 +143,9 @@ def score_domain_health(
         age_days=age_days,
         has_mx=bool(mx),
         has_spf=bool(spf),
+        spf_lookup_count=spf_lookups,
         has_dmarc=bool(dmarc),
+        dmarc_policy=dmarc_policy,
         dkim_selectors=tuple(found_dkim),
         redirect_matches_target=redirect_ok,
         issues=tuple(issues),
