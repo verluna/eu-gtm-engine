@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eu-gtm-engine"
+version = "0.1.0"
+description = "EU-compliant B2B GTM outbound engine: DNS preflight, idempotent lead ledger, German UWG §7 & regulated-claim guardrails, and pass^k hook evals."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Tolga Oral" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
