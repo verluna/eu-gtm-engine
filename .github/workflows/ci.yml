@@ -1,4 +1,4 @@
-name: CI — Pytest & Hook Eval Gate
+name: CI — Pytest & 30-Case pass^3 Golden Eval Gate
 
 on:
   push:
@@ -16,5 +16,9 @@ jobs:
           python-version: "3.12"
       - name: Install test dependencies
         run: pip install pytest
-      - name: Run unit tests and pass^k golden-set evals
+      - name: Run unit & integration tests
         run: pytest -v
+      - name: Run 30-case pass^3 golden eval CLI
+        env:
+          PYTHONPATH: src
+        run: python -m eu_gtm_engine.cli --dataset datasets/golden_hooks_30.jsonl --k 3
