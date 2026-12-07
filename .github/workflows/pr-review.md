@@ -17,6 +17,8 @@ tools:
 network: defaults
 
 safe-outputs:
+  threat-detection:
+    engine: false
   add-comment:
     max: 1
   create-pull-request-review-comment:

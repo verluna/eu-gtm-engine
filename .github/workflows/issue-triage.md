@@ -16,6 +16,8 @@ tools:
 network: defaults
 
 safe-outputs:
+  threat-detection:
+    engine: false
   add-labels:
     max: 4
   add-comment:
