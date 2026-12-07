@@ -3,6 +3,8 @@ on:
   issues:
     types: [opened, reopened]
 
+engine: gemini
+
 permissions:
   contents: read
   issues: read
