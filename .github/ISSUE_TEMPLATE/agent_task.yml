@@ -1,0 +1,41 @@
+name: Agent Task
+description: Structured task specification designed for human engineers or coding agents
+title: "[Task]: "
+labels: ["agent-ready"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal & Context
+      description: What problem are we solving and why?
+      placeholder: Concise statement of the desired behavior or change.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope & Affected Modules
+      description: List specific files/modules in scope and any explicit non-goals.
+      placeholder: |
+        In scope: src/...
+        Out of scope: ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Concrete, testable conditions for "done".
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Unit tests added/updated
+    validations:
+      required: true
+  - type: input
+    id: verify
+    attributes:
+      label: Verification Command
+      description: Exact command(s) that must pass before opening a PR.
+      value: "pytest -v"
+    validations:
+      required: true
