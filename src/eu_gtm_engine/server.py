@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 import threading
+import urllib.error
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -127,12 +128,19 @@ class LeadWebhookHandler(BaseHTTPRequestHandler):
             calcom_url=str(data.get("calcom_url", "https://cal.com/verluna/15min")),
         )
 
-        with self.server.ledger_lock:
-            result = process_lead_event(
-                event,
-                ledger=self.server.ledger,
-                provider=self.server.provider,
-            )
+        try:
+            with self.server.ledger_lock:
+                result = process_lead_event(
+                    event,
+                    ledger=self.server.ledger,
+                    provider=self.server.provider,
+                )
+        except urllib.error.HTTPError as exc:
+            self._send_json(502, {"error": "PROVIDER_HTTP_ERROR", "status": exc.code, "reason": str(exc.reason)})
+            return
+        except urllib.error.URLError as exc:
+            self._send_json(502, {"error": "PROVIDER_NETWORK_ERROR", "reason": str(exc.reason)})
+            return
 
         self._send_json(200, asdict(result))
 

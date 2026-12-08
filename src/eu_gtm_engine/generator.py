@@ -71,16 +71,20 @@ class MockDeterministicProvider:
         return ProviderResponse(hook=hook, input_tokens=240, output_tokens=24, latency_ms=round(elapsed, 3))
 
 
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+
 class GeminiFlashProvider:
     """Live Google Gemini Flash provider using standard library urllib (reads GEMINI_API_KEY)."""
 
-    name = "gemini-2.5-flash"
+    name = DEFAULT_GEMINI_MODEL
 
-    def __init__(self, api_key: str | None = None, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str | None = None, model: str | None = None) -> None:
         self._api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
         if not self._api_key:
             raise ValueError("GEMINI_API_KEY is required for GeminiFlashProvider")
-        self._model = model
+        self._model = model or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
+        self.name = self._model
 
     def generate(self, prompt: str, *, attempt: int, prior_violations: tuple[str, ...]) -> ProviderResponse:
         start = time.perf_counter()
