@@ -117,7 +117,12 @@ def build_hook_prompt(case: GoldenCase, prior_violations: tuple[str, ...] = ()) 
     facts = " | ".join(case.evidence_facts)
     lines = [
         "Write ONE B2B outreach opening hook in strict JSON: {\"hook\": \"...\"}.",
-        f"Rules: <= {case.max_words} words, no AI buzzwords, no em-dashes, no medical diagnostic claims, cite at least one evidence fact.",
+        (
+            f"Rules: <= {case.max_words} words, no AI buzzwords, no em-dashes, no medical diagnostic claims, "
+            "cite at least one EVIDENCE fact verbatim. "
+            "EVIDENCE describes the prospect only: never invent dates/timeframes (e.g. 'last month', 'recently'), "
+            "never fabricate prior meetings or showcases, and never attribute the sender's product to the prospect."
+        ),
         f"CASE_ID: {case.case_id}",
         f"COMPANY: {case.company}",
         f"COUNTRY: {case.country}",
